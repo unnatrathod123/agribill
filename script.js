@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (packets.length > 0) {
             const rows = 10;
-            const maxCols = 4;
+            const maxCols = 3;
             const packetsPerTable = rows * maxCols; // 40
 
             const numTables = Math.ceil(packets.length / packetsPerTable);
@@ -338,30 +338,51 @@ document.addEventListener('DOMContentLoaded', () => {
         window.print();
     });
 
-    downloadBillBtn.addEventListener('click', () => {
+    downloadBillBtn.addEventListener('click', async () => {
         const billElement = document.getElementById('billContainer');
-
-        const opt = {
-            margin: [10, 10, 10, 10], // Top, Left, Bottom, Right
-            filename: 'AgriBill_Invoice.pdf',
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: {
-                scale: 2,
-                logging: false,
-                useCORS: true,
-                windowWidth: document.documentElement.offsetWidth // Ensures proper width capture
-            },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak: { mode: ['css', 'legacy'] } // Forces respect for your .page-break class
-        };
 
         // Hide actions before capturing
         const actions = document.querySelector('.bill-actions');
         actions.style.display = 'none';
 
-        html2pdf().set(opt).from(billElement).save().then(() => {
+        try {
+            const canvas = await html2canvas(billElement, {
+                scale: 2,
+                useCORS: true,
+                logging: false
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 1.0);
+
+            const pdfWidth = 210;
+            const pageHeight = 297;
+
+            const imgWidth = pdfWidth;
+            const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+
+            while (heightLeft > 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+
+            pdf.save('AgriBill_Invoice.pdf');
+        } catch (error) {
+            console.error('PDF Generation Error:', error);
+            alert('Failed to generate PDF. Please try again.');
+        } finally {
             actions.style.display = 'flex';
-        });
+        }
     });
 
     editBillBtn.addEventListener('click', () => {
