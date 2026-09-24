@@ -5,8 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgriBill - Packet Weight Billing</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -24,74 +25,345 @@
             --font-family: 'Inter', sans-serif;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: var(--font-family); background-color: var(--bg); color: var(--text-main); padding: 2rem 1rem; }
-        .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-        
-        .app-header { grid-column: span 2; text-align: center; margin-bottom: 1rem; }
-        .app-header .logo { font-size: 1.8rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-        .app-header p { color: var(--text-muted); margin-top: 0.25rem; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05); }
-        h2, h3, h4 { margin-bottom: 1rem; }
-        .subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: -0.5rem; margin-bottom: 1rem; }
-        
-        .form-group { margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
-        .form-group-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        label { font-weight: 500; font-size: 0.875rem; color: var(--text-main); }
-        input[type="text"], input[type="number"] { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); outline: none; font-family: inherit; font-size: 0.95rem; }
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
-        
-        .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
-        
-        .weight-input-row { display: flex; gap: 0.5rem; }
-        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: var(--radius); font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-secondary { background: var(--secondary); color: var(--text-main); }
-        .btn-secondary:hover { filter: brightness(0.95); }
-        .full-width { width: 100%; }
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+        }
 
-        .packet-list-container { margin-top: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 1rem; }
-        .packet-summary { display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.9rem; border-bottom: 1px dashed var(--border); padding-bottom: 0.5rem; }
-        .packet-list { display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 150px; overflow-y: auto; list-style: none; padding: 0.25rem; }
-        .packet-item { background: white; border: 1px solid var(--border); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.25rem; }
-        .packet-item span { color: red; cursor: pointer; margin-left: 0.25rem; font-weight: bold; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
 
-        .empty-state { text-align: center; color: var(--text-muted); padding: 4rem 2rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-        .empty-state svg { stroke: var(--text-muted); opacity: 0.6; }
+        .app-header {
+            grid-column: span 2;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .app-header .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .app-header p {
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+        }
+
+        h2,
+        h3,
+        h4 {
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            outline: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 1.5rem 0;
+        }
+
+        .weight-input-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            filter: brightness(0.95);
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .packet-list-container {
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+            padding: 1rem;
+        }
+
+        .packet-summary {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .packet-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+            list-style: none;
+            padding: 0.25rem;
+        }
+
+        .packet-item {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .packet-item span {
+            color: red;
+            cursor: pointer;
+            margin-left: 0.25rem;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .empty-state svg {
+            stroke: var(--text-muted);
+            opacity: 0.6;
+        }
 
         /* Bill Design styling */
-        .bill-card { border-top: 4px solid var(--primary); }
-        .bill-header { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
-        .bill-logo { display: flex; align-items: center; gap: 0.5rem; color: var(--primary); font-weight: 700; font-size: 1.25rem; }
-        .bill-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; background: var(--bg); padding: 1rem; border-radius: var(--radius); }
-        
-        .bill-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
-        .bill-table th, .bill-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
-        .bill-table th { font-weight: 600; color: var(--text-muted); font-size: 0.875rem; }
-        .text-right { text-align: right !important; }
-        .text-danger { color: #ef4444; }
-        .table-highlight { background-color: #f0fdf4; }
-        .total-amount { font-size: 1.25rem; color: var(--primary); }
-        
-        .packet-breakdown { margin-top: 1.5rem; }
-        .breakdown-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; font-size: 0.85rem; text-align: center; margin-top: 0.5rem; }
-        .breakdown-cell { background: var(--bg); padding: 0.4rem; border: 1px solid var(--border); border-radius: 4px; }
-        
-        .bill-actions { display: flex; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-        .small-text { font-size: 0.75rem; color: var(--text-muted); }
+        .bill-card {
+            border-top: 4px solid var(--primary);
+        }
+
+        .bill-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .bill-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .bill-parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: var(--radius);
+        }
+
+        .bill-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        .bill-table th,
+        .bill-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .bill-table th {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .text-danger {
+            color: #ef4444;
+        }
+
+        .table-highlight {
+            background-color: #f0fdf4;
+        }
+
+        .total-amount {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .packet-breakdown {
+            margin-top: 1.5rem;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        .breakdown-cell {
+            background: var(--bg);
+            padding: 0.4rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .bill-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .small-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
 
         @media print {
-            body { background: white; padding: 0; }
-            .no-print { display: none !important; }
-            .container { grid-template-columns: 1fr; }
-            .card { border: none; box-shadow: none; padding: 0; }
-            .bill-card { border-top: none; }
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                border: none;
+                box-shadow: none;
+                padding: 0;
+            }
+
+            .bill-card {
+                border-top: none;
+            }
         }
+
         @media (max-width: 768px) {
-            .container { grid-template-columns: 1fr; }
-            .app-header { grid-column: span 1; }
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .app-header {
+                grid-column: span 1;
+            }
         }
     </style>
 
@@ -111,12 +383,12 @@
                 if ("Notification" in window && Notification.permission === "granted") {
                     const notification = new Notification(data.title, {
                         body: data.body,
-                        requireInteraction: true 
+                        requireInteraction: true
                     });
 
-                    notification.onclick = function(event) {
+                    notification.onclick = function (event) {
                         event.preventDefault();
-                        window.focus(); 
+                        window.focus();
                         notification.close();
                     };
                 }
@@ -170,7 +442,8 @@
                     <div class="form-group">
                         <label for="pricePerKg">Price (₹)</label>
                         <div style="display: flex; gap: 0.5rem;">
-                            <input type="number" id="pricePerKg" placeholder="Rate" min="0" step="0.01" style="flex: 2;" required>
+                            <input type="number" id="pricePerKg" placeholder="Rate" min="0" step="0.01" style="flex: 2;"
+                                required>
                             <select id="priceUnit"
                                 style="flex: 1; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background-color: #FAFAFA; font-family: var(--font-family); outline: none;">
                                 <option value="1">per Kg</option>
@@ -181,7 +454,8 @@
                     </div>
                     <div class="form-group">
                         <label for="deductionPerPacket">Deduction per Packet (Kg)</label>
-                        <input type="number" id="deductionPerPacket" placeholder="e.g., 0.5 (sack weight)" min="0" step="0.01" value="0.00">
+                        <input type="number" id="deductionPerPacket" placeholder="e.g., 0.5 (sack weight)" min="0"
+                            step="0.01" value="0.00">
                     </div>
                 </div>
 
@@ -195,15 +469,18 @@
                         <div class="form-group">
                             <label for="packetWeightInput">New Packet Weight (Kg)</label>
                             <div class="weight-input-row">
-                                <input type="number" id="packetWeightInput" placeholder="Enter weight" min="0" step="0.01">
+                                <input type="number" id="packetWeightInput" placeholder="Enter weight" min="0"
+                                    step="0.01">
                                 <button type="button" id="addPacketBtn" class="btn btn-secondary">Add</button>
                             </div>
                         </div>
 
-                        <div class="form-group" style="margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 1rem;">
+                        <div class="form-group"
+                            style="margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 1rem;">
                             <label for="importPacketsInput">Import Packets (CSV/TXT)</label>
                             <input type="file" id="importPacketsInput" accept=".csv,.txt" style="display: none;">
-                            <button type="button" class="btn btn-secondary full-width" onclick="document.getElementById('importPacketsInput').click()">
+                            <button type="button" class="btn btn-secondary full-width"
+                                onclick="document.getElementById('importPacketsInput').click()">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                     stroke-linejoin="round" class="lucide lucide-upload" style="margin-right: 0.5rem;">
@@ -228,7 +505,8 @@
                     </div>
                 </div>
 
-                <button type="submit" id="generateBillBtn" class="btn btn-primary full-width" style="margin-top: 1.5rem;">Generate Bill</button>
+                <button type="submit" id="generateBillBtn" class="btn btn-primary full-width"
+                    style="margin-top: 1.5rem;">Generate Bill</button>
             </form>
         </section>
 
@@ -239,7 +517,8 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                             class="lucide lucide-leaf">
-                            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                            <path
+                                d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                             <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
                         </svg>
                         AgriBill
@@ -374,7 +653,7 @@
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = function (evt) {
                 const text = evt.target.result;
                 // Split dynamically by linebreaks or punctuation commas
                 const elements = text.split(/[\n,\r]+/);
@@ -434,7 +713,7 @@
             const aggregateGrossWeight = packetWeights.reduce((acc, weight) => acc + weight, 0);
             const aggregateDeduction = totalPackets * individualDeduction;
             const calculatedNetWeight = Math.max(0, aggregateGrossWeight - aggregateDeduction);
-            
+
             // Calculate rate dynamically based on selection units mapping
             const finalAggregateBillAmount = (baseRate / pricingUnitFactor) * calculatedNetWeight;
 
@@ -443,11 +722,11 @@
             document.getElementById('billSeller').innerText = seller;
             document.getElementById('billBuyer').innerText = buyer;
             document.getElementById('billCommodity').innerText = commodity;
-            
+
             let descriptiveRateLabel = `₹${baseRate.toFixed(2)} per Kg`;
             if (pricingUnitFactor === 20) descriptiveRateLabel = `₹${baseRate.toFixed(2)} per 20 Kg`;
             if (pricingUnitFactor === 100) descriptiveRateLabel = `₹${baseRate.toFixed(2)} per Quintal`;
-            
+
             document.getElementById('billRate').innerText = descriptiveRateLabel;
             document.getElementById('billPackets').innerText = totalPackets;
             document.getElementById('billGrossWeight').innerText = `${aggregateGrossWeight.toFixed(2)} Kg`;
@@ -461,7 +740,7 @@
             tablesContainer.innerHTML = '';
             const gridsWrapper = document.createElement('div');
             gridsWrapper.className = 'breakdown-grid';
-            
+
             packetWeights.forEach((wt, idx) => {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'breakdown-cell';
@@ -478,11 +757,11 @@
             const notificationEvent = new CustomEvent('trigger-browser-notification', {
                 detail: {
                     title: 'Bill Generated Successfully! ✅',
-                    body: `Invoice of ₹${finalAggregateBillAmount.toLocaleString('en-IN', {maximumFractionDigits: 2})} created for ${seller} to ${buyer}.`
+                    body: `Invoice of ₹${finalAggregateBillAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })} created for ${seller} to ${buyer}.`
                 }
             });
             window.dispatchEvent(notificationEvent);
-            
+
             // Auto scroll preview adjustment panel frame viewport layout
             document.getElementById('billContainer').scrollIntoView({ behavior: 'smooth' });
         });
@@ -502,7 +781,7 @@
             const { jsPDF } = window.jspdf;
             const targetElement = document.getElementById('billContainer');
             const utilityControlPanel = targetElement.querySelector('.bill-actions');
-            
+
             // Hide action panel nodes during canvas processing execution
             utilityControlPanel.style.visibility = 'hidden';
 
@@ -511,10 +790,10 @@
                 const doc = new jsPDF('p', 'mm', 'a4');
                 const elementWidth = doc.internal.pageSize.getWidth() - 20;
                 const elementHeight = (canvas.height * elementWidth) / canvas.width;
-                
+
                 doc.addImage(imgData, 'PNG', 10, 10, elementWidth, elementHeight);
                 doc.save(`Invoice-${Date.now()}.pdf`);
-                
+
                 // Return component display states cleanly
                 utilityControlPanel.style.visibility = 'visible';
             });
